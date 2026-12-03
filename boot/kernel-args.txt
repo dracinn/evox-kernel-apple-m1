@@ -1,0 +1,24 @@
+# kernel-args.txt — reference cmdline for the Android boot entry.
+# One argument per line. extlinux.conf is authoritative at boot time;
+# this file documents the reasoning per-argument.
+
+# ro.hardware derivation — must match the device tree (fstab.m1,
+# ueventd.m1.rc). Was "aurora" pre-migration; that tree no longer exists.
+androidboot.hardware=m1
+
+# Development only — remove for anything shippable. SELinux policy for
+# first-boot hardware paths is incomplete by definition until bring-up
+# discovers the real sysfs/dev nodes.
+androidboot.selinux=permissive
+
+# Desktop-class latency behavior; matches asahi Linux practice.
+preempt=full
+
+# kmsg readable from userspace for bring-up debugging.
+printk.devkmsg=on
+
+# Firmware lookup path once /vendor/firmware ships (brcmfmac etc).
+firmware_class.path=/vendor/firmware
+
+# Framebuffer console on the DCP display.
+console=tty0
