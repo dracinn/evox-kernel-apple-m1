@@ -172,3 +172,8 @@ CONFIG_BACKLIGHT_APPLE_DWI=y
 CONFIG_I2C_APPLE=y
 # USB host — external input/storage fallback during bring-up:
 CONFIG_USB_DWC3=y
+
+# I2C_APPLE (pasemi) builtin pulls in its KUnit test translation unit,
+# which references kunit symbols at link time. Enable KUNIT or vmlinux
+# fails with undefined kunit_kmalloc_array / kunit_device_register.
+CONFIG_KUNIT=y
