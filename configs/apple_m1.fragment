@@ -1,0 +1,148 @@
+# apple_m1.fragment — Android Kconfig delta for J313.
+#
+# Applied on top of aurora_defconfig via
+# scripts/kconfig/merge_config.sh + olddefconfig.
+#
+# AUDIT STATUS (2026-12-01, aurora_defconfig @ cafee219, kernel 7.0.13):
+#
+#   Already satisfied upstream — no fragment entry needed:
+#     CONFIG_ANDROID_BINDER_IPC=y   (!! Aurora ships Binder natively)
+#     CONFIG_ANDROID_BINDERFS=y
+#     CONFIG_SECURITY_SELINUX=y + BOOTPARAM
+#     CONFIG_NAMESPACES, USER_NS, MEMCG, CGROUP_BPF, CGROUP_FREEZER,
+#       CGROUP_DEVICE, CGROUP_CPUACCT
+#     CONFIG_PSI=y (PSI_DEFAULT_DISABLED absent → defaults n = enabled)
+#     CONFIG_DMABUF_HEAPS=y + DMABUF_HEAPS_SYSTEM=y
+#     CONFIG_BLK_DEV_DM=y, DM_INIT=y
+#     CONFIG_DEVTMPFS(+MOUNT), EXT4_FS, TMPFS*, HARDENED_USERCOPY,
+#       FORTIFY_SOURCE, DRM
+#     Implied by default (verify post-merge): CGROUPS, CGROUP_SCHED,
+#       BPF_SYSCALL, DMA_SHARED_BUFFER, SYNC_FILE, PROC_FS, SYSFS,
+#       STRICT_KERNEL_RWX, DRM_SCHED
+#
+#   Real deltas required — built-in for first-stage mount / VINTF:
+
+# First-stage init must mount dm-verity / erofs / overlayfs before kernel
+# modules are available, so these cannot stay as modules.
+CONFIG_EROFS_FS=y
+CONFIG_OVERLAY_FS=y
+CONFIG_BLK_DEV_DM_BUILTIN=y
+CONFIG_DM_VERITY=y
+CONFIG_DM_CRYPT=y
+
+# /proc/config.gz so Android VINTF can verify kernel config at runtime.
+CONFIG_IKCONFIG=y
+CONFIG_IKCONFIG_PROC=y
+
+# Belt-and-braces: harmless if already implied, keeps the requirement
+# explicit for upstream config drift.
+CONFIG_ANDROID_BINDER_IPC=y
+CONFIG_ANDROID_BINDERFS=y
+CONFIG_SECURITY_SELINUX=y
+CONFIG_PSI=y
+# CONFIG_PSI_DEFAULT_DISABLED is not set
+CONFIG_DMA_SHARED_BUFFER=y
+CONFIG_SYNC_FILE=y
+CONFIG_DMABUF_HEAPS=y
+CONFIG_DMABUF_HEAPS_SYSTEM=y
+CONFIG_NAMESPACES=y
+CONFIG_USER_NS=y
+CONFIG_CGROUPS=y
+CONFIG_MEMCG=y
+CONFIG_DEVTMPFS=y
+CONFIG_DEVTMPFS_MOUNT=y
+CONFIG_TMPFS=y
+CONFIG_EXT4_FS=y
+CONFIG_IKCONFIG=y
+CONFIG_PROC_FS=y
+CONFIG_SYSFS=y
+CONFIG_DRM=y
+
+# ---------------------------------------------------------------------------
+# android16 android-base.config compliance (audited against
+# kernel/configs @ android16-release, vendored as android16-base.config).
+#
+# Required-but-unset in aurora_defconfig:
+# GKI-style module versioning; harmless here
+CONFIG_MODVERSIONS=y
+# Android suspend-blocker interface (wakelocks)
+CONFIG_PM_WAKELOCKS=y
+# Android hardening: route umh through a helper
+CONFIG_STATIC_USERMODEHELPER=y
+# USB configfs gadget — required for ADB (FunctionFS) + MIDI function.
+# aurora_defconfig ships USB_CONFIGFS=m; built-in preferred so adb works
+# pre-init. olddefconfig keeps =m if the gadget stack forces it.
+CONFIG_USB_CONFIGFS=y
+# FunctionFS = adb
+CONFIG_USB_CONFIGFS_F_FS=y
+# android-base: CONFIG_USB_CONFIGFS_F_MIDI=y
+CONFIG_USB_CONFIGFS_F_MIDI=y
+
+# CONFIG_PREEMPT is not set in this tree — arm64 uses PREEMPT_DYNAMIC=y
+# instead; the android-base intent (full preemption) is satisfied at boot
+# via `preempt=full` in boot/packaging/kernel-args.txt.
+
+# ARM64 conditional requirements (android16-base-conditional.xml).
+# Requires the clang kernel build already specified (CC=clang LD=ld.lld).
+# NOTE: upstream renamed CFI_CLANG → CFI in kernel 7.0 (CFI_CLANG is now a
+# transitional no-op). The conditional XML still asks for CFI_CLANG; CFI=y
+# satisfies the intent and the audit documents the rename.
+CONFIG_CFI=y
+CONFIG_SHADOW_CALL_STACK=y
+# CONFIG_ARM64_PAN is N/A — the symbol was removed; PAN is unconditional on
+# arm64 in kernel 7.0.
+
+# Forbidden-by-android-base but present in aurora_defconfig (distro deltas):
+# /dev/mem — GKI forbids, debug via JTAG/uart instead
+# CONFIG_DEVMEM is not set
+# name_to_handle_at — GKI forbids
+# CONFIG_FHANDLE is not set
+# firmware caching generates suspend-blocking uevents; GKI forbids.
+# NOTE: CONFIG_DRM_NOUVEAU selects FW_CACHE, and nouveau can never bind on
+# T8103 (Apple GPU, no PCIe NVIDIA), so it is disabled to satisfy this.
+# CONFIG_FW_CACHE is not set
+# CONFIG_DRM_NOUVEAU is not set
+# IPv6 NAT — not used by Android networking
+# CONFIG_IP6_NF_NAT is not set
+# no kernel NFS server on an Android target
+# CONFIG_NFSD is not set
+# no kernel NFS client either
+# CONFIG_NFS_FS is not set
+# Android never uses SysV IPC
+# CONFIG_SYSVIPC is not set
+
+# android-base symbols that do NOT exist in kernel 7.0's Kconfig
+# (removed upstream / renamed — audit will report "absent"; all benign):
+#   ASHMEM            — removed upstream; Android uses memfd
+#   CPU_FREQ_TIMES    — removed upstream
+#   DM_DEFAULT_KEY    — not in aurora's tree (metadata-enc helper, unused)
+#   NETFILTER_XT_MATCH_QUOTA2{,_LOG} — removed upstream
+#   NF_CT_PROTO_DCCP, NF_CT_PROTO_UDPLITE — removed upstream
+#   SCHED_DEBUG       — not selectable in this tree
+#   UID_SYS_STATS     — removed upstream
+
+# Compile-broken leftovers in aurora's tree (found on first real build):
+# net/ipv4/netfilter/ipt_ECN.c still references struct ipt_ECN_info and
+# IPT_ECN_OP_SET_*, but upstream consolidated the ECN target into xt_ecn.c
+# and reduced ipt_ECN.h to xt_ecn aliases — the file cannot compile.
+# (ip6t_ECN was already removed the same way.) xt_ECN covers the iptables
+# ECN target for userspace, so unsetting loses nothing. Worth reporting
+# to aurora-silicon/linux.
+# CONFIG_IP_NF_TARGET_ECN is not set
+
+# ---------------------------------------------------------------------------
+# OrangeFox recovery support. The recovery ramdisk ships no module tree, so
+# everything it needs must be built-in — VFAT (the ESP: bootchain updates
+# would be impossible without it), exFAT/NTFS3 (USB install media),
+# USB mass-storage host, FUSE.
+CONFIG_VFAT_FS=y
+CONFIG_EXFAT_FS=y
+CONFIG_NTFS3_FS=y
+CONFIG_USB_STORAGE=y
+CONFIG_FUSE_FS=y
+
+# Dev-only, remove for release builds:
+# CONFIG_SECURITY_SELINUX_DEVELOP=y
+
+# Explicitly unwanted:
+# CONFIG_ASHMEM is not set   (deprecated; Android uses memfd)

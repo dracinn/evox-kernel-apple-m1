@@ -1,0 +1,4 @@
+# Pinned upstream kernel revision — aurora-silicon/linux.
+# Build reproducibility: scripts/sync-upstream.sh fetches exactly this.
+# Bump deliberately after validation, never float on a branch head.
+cafee219b1e9676e29d201960327a222425759fe

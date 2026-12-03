@@ -1,0 +1,3 @@
+# kernel source checkout + build output — never committed
+upstream/
+build/
