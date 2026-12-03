@@ -146,3 +146,29 @@ CONFIG_FUSE_FS=y
 
 # Explicitly unwanted:
 # CONFIG_ASHMEM is not set   (deprecated; Android uses memfd)
+
+# ---------------------------------------------------------------------------
+# Hardware bring-up (2026-12-03, proven on j313): aurora_defconfig is a
+# distro config — it assumes a Linux initramfs that loads modules. Android
+# first-stage init has no module loader, so everything the boot or the
+# console needs must be built-in. Smoke-boot evidence: simplefb console
+# worked, but keyboard (SPI chain), NVMe storage and the DCP pipeline were
+# all absent because they are =m upstream.
+#
+# Storage — first-stage init cannot mount /system without this:
+CONFIG_NVME_APPLE=y
+# Input — internal keyboard/trackpad sit on SPI behind HID-over-SPI:
+CONFIG_SPI_APPLE=y
+CONFIG_SPI_HID_APPLE_OF=y
+CONFIG_HID_APPLE=y
+# Pin control — half the platform's power/clock tree hangs off it:
+CONFIG_PINCTRL_APPLE_GPIO=y
+# Coprocessor runtime — DCP/SMC firmware lifecycle:
+CONFIG_APPLE_RTKIT_HELPER=y
+# Display — real pipeline for when simplefb hands off:
+CONFIG_DRM_APPLE=y
+CONFIG_BACKLIGHT_APPLE_DWI=y
+# I2C — trackpad and keyboard backlight controllers:
+CONFIG_I2C_APPLE=y
+# USB host — external input/storage fallback during bring-up:
+CONFIG_USB_DWC3=y
