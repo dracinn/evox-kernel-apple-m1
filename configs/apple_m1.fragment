@@ -177,3 +177,9 @@ CONFIG_USB_DWC3=y
 # which references kunit symbols at link time. Enable KUNIT or vmlinux
 # fails with undefined kunit_kmalloc_array / kunit_device_register.
 CONFIG_KUNIT=y
+
+# Coprocessor foundation — required before NVME/DRM can build in (proven
+# 2026-12-03: kconfig caps dependents at =m while these are modular).
+CONFIG_APPLE_MAILBOX=y
+CONFIG_APPLE_RTKIT=y
+CONFIG_APPLE_SART=y
