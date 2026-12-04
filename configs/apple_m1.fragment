@@ -183,3 +183,14 @@ CONFIG_KUNIT=y
 CONFIG_APPLE_MAILBOX=y
 CONFIG_APPLE_RTKIT=y
 CONFIG_APPLE_SART=y
+
+# USB host+device functionality (Dec 4 audit of extracted kernel config):
+# - ATC phy was =m but initramfs loads no modules -> phy never probed
+# - DWC3 had neither HOST nor GADGET mode selected -> core inert
+# dual-role gives host mode (install media, HID) and gadget (adb) both.
+CONFIG_PHY_APPLE_ATC=y
+CONFIG_USB_DWC3_DUAL_ROLE=y
+CONFIG_USB_DWC3_HOST=y
+CONFIG_USB_DWC3_GADGET=y
+CONFIG_USB_XHCI_HCD=y
+CONFIG_USB_XHCI_PLATFORM=y
