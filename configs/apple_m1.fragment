@@ -194,3 +194,13 @@ CONFIG_USB_DWC3_HOST=y
 CONFIG_USB_DWC3_GADGET=y
 CONFIG_USB_XHCI_HCD=y
 CONFIG_USB_XHCI_PLATFORM=y
+
+# typec chain — all modular in aurora_defconfig but initramfs has no modules;
+# the whole usb-pd/typec/phy probe web never materializes without these built-in
+CONFIG_TYPEC=y
+CONFIG_TYPEC_TCPM=y
+CONFIG_TYPEC_TCPCI=y
+CONFIG_TYPEC_TPS6598X=y
+CONFIG_TYPEC_MUX_GPIO_SBU=y
+# apple dwc3 glue driver (exists in tree as dwc3-apple.c)
+CONFIG_USB_DWC3_APPLE=y
