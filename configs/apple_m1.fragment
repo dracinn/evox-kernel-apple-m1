@@ -190,8 +190,6 @@ CONFIG_APPLE_SART=y
 # dual-role gives host mode (install media, HID) and gadget (adb) both.
 CONFIG_PHY_APPLE_ATC=y
 CONFIG_USB_DWC3_DUAL_ROLE=y
-CONFIG_USB_DWC3_HOST=y
-CONFIG_USB_DWC3_GADGET=y
 CONFIG_USB_XHCI_HCD=y
 CONFIG_USB_XHCI_PLATFORM=y
 
@@ -204,3 +202,23 @@ CONFIG_TYPEC_TPS6598X=y
 CONFIG_TYPEC_MUX_GPIO_SBU=y
 # apple dwc3 glue driver (exists in tree as dwc3-apple.c)
 CONFIG_USB_DWC3_APPLE=y
+
+# boot-critical apple/usb chain flipped module->builtin (Dec 4 audit of the
+# WORKING Aurora initramfs module set: these all load as modules there because
+# alrm has /lib/modules; with our module-less boot chain they must be =y or
+# probes silently never happen — nvmem-apple-efuses being the atc-phy linchpin)
+CONFIG_NVMEM_APPLE_EFUSES=y
+CONFIG_PHY_APPLE_T6040_USB2=y
+CONFIG_PHY_APPLE_DPTX=y
+CONFIG_PHY_TI_CD2E22=y
+CONFIG_USB_DWC3_OF_SIMPLE=y
+CONFIG_TYPEC_SN201202X=y
+CONFIG_GPIO_MACSMC=y
+CONFIG_MACSMC_POWER=y
+CONFIG_MUX_GPIO=y
+CONFIG_MUX_APPLE_DISPLAY_CROSSBAR=y
+CONFIG_APPLE_ADMAC=y
+CONFIG_APPLE_PIODMA=y
+CONFIG_APPLE_SIO=y
+CONFIG_APPLE_DOCKCHANNEL=y
+CONFIG_USB_UAS=y
