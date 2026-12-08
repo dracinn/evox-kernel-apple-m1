@@ -228,3 +228,9 @@ CONFIG_USB_UAS=y
 # recovery/installer kernel
 # CONFIG_KUNIT is not set
 # CONFIG_DRM_APPLE_KUNIT_TEST is not set
+
+# Android first-stage init waits on /dev/misc/loop-control before mounting;
+# asahi defaults ship loop as a module but there is no module loader in the
+# ramdisk, so loop must be builtin. APEX/snapshot userspace requires it too.
+CONFIG_BLK_DEV_LOOP=y
+CONFIG_BLK_DEV_LOOP_MIN_COUNT=8
